@@ -1,0 +1,9 @@
+line-length = 100
+extend-exclude = ["lendas/migrations"]
+
+[format]
+quote-style = "double"
+
+[lint]
+# E/W: estilo (pycodestyle), F: erros (pyflakes), I: ordem dos imports
+select = ["E", "W", "F", "I"]

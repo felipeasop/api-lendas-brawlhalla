@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lendas do Brawlhalla</title>
+    <link rel="stylesheet" href="{% static 'lendas/estilo.css' %}">
+  </head>
+  <body>
+    <header>
+      <h1>Lendas do Brawlhalla</h1>
+      <p class="subtitulo">Cadastre suas lendas, escolha as armas e distribua os 22 pontos de status.</p>
+    </header>
+
+    <main>
+      <section class="painel">
+        <h2>Cadastrar lenda</h2>
+        <form id="formulario">
+          <div class="campo">
+            <label for="nome">Nome</label>
+            <input type="text" id="nome" placeholder="Ex.: Bödvar">
+          </div>
+
+          <div class="campo">
+            <span class="rotulo">Armas</span>
+            <div class="armas">
+              <select id="arma1" aria-label="Arma 1">
+                <option value="">Arma 1</option>
+                {% for arma in armas %}<option>{{ arma }}</option>{% endfor %}
+              </select>
+              <select id="arma2" aria-label="Arma 2">
+                <option value="">Arma 2</option>
+                {% for arma in armas %}<option>{{ arma }}</option>{% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="campo">
+            <span class="rotulo">Status <small>({{ status_min }} a {{ status_max }} cada)</small></span>
+            <div class="status">
+              <label for="forca">Força</label>
+              <input type="number" id="forca" min="{{ status_min }}" max="{{ status_max }}">
+              <label for="destreza">Destreza</label>
+              <input type="number" id="destreza" min="{{ status_min }}" max="{{ status_max }}">
+              <label for="defesa">Defesa</label>
+              <input type="number" id="defesa" min="{{ status_min }}" max="{{ status_max }}">
+              <label for="velocidade">Velocidade</label>
+              <input type="number" id="velocidade" min="{{ status_min }}" max="{{ status_max }}">
+            </div>
+            <p id="soma">Pontos usados: 0 / 22</p>
+          </div>
+
+          <label class="check">
+            <input type="checkbox" id="desbloqueado"> Desbloqueado
+          </label>
+
+          <button type="submit">Cadastrar</button>
+          <p id="mensagem" role="alert"></p>
+        </form>
+      </section>
+
+      <section>
+        <h2>Lendas</h2>
+        <ul id="lista"></ul>
+      </section>
+    </main>
+
+    <script src="{% static 'lendas/app.js' %}"></script>
+  </body>
+</html>

@@ -72,7 +72,7 @@
                 # or
                 # python.pkgs.black
 
-                # pkgs.ruff
+                pkgs.ruff
                 # or
                 # python.pkgs.ruff
               ])

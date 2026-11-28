@@ -1,0 +1,229 @@
+:root {
+  --fundo: #12162a;
+  --painel: #1c2140;
+  --borda: #2f3866;
+  --texto: #e9ecff;
+  --texto-fraco: #9aa3d0;
+  --destaque: #ffcf40;
+  --azul: #4a6cf7;
+  --vermelho: #d9435a;
+  --verde: #3fbf7f;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  background: var(--fundo);
+  color: var(--texto);
+}
+
+header h1 {
+  margin: 0;
+  color: var(--destaque);
+  letter-spacing: 0.5px;
+}
+
+.subtitulo {
+  margin: 6px 0 24px;
+  color: var(--texto-fraco);
+}
+
+h2 {
+  margin: 0 0 16px;
+  font-size: 20px;
+}
+
+.painel {
+  background: var(--painel);
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 32px;
+}
+
+/* ---------- formulário ---------- */
+
+.campo {
+  margin-bottom: 16px;
+}
+
+.campo > label,
+.rotulo {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+.rotulo small {
+  font-weight: normal;
+  color: var(--texto-fraco);
+}
+
+input,
+select,
+button {
+  font: inherit;
+  color: inherit;
+}
+
+input[type="text"],
+input[type="number"],
+select {
+  width: 100%;
+  padding: 8px 10px;
+  background: var(--fundo);
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+}
+
+input:focus,
+select:focus {
+  outline: 2px solid var(--azul);
+  border-color: transparent;
+}
+
+.armas {
+  display: flex;
+  gap: 10px;
+}
+
+.status {
+  display: grid;
+  grid-template-columns: 110px 90px;
+  gap: 8px 12px;
+  align-items: center;
+}
+
+#soma {
+  margin: 8px 0 0;
+  color: var(--texto-fraco);
+  font-size: 14px;
+}
+
+#soma.certo {
+  color: var(--verde);
+}
+
+#soma.errado {
+  color: var(--vermelho);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 8px;
+  background: var(--azul);
+  cursor: pointer;
+}
+
+button:hover {
+  filter: brightness(1.15);
+}
+
+button.excluir {
+  background: var(--vermelho);
+}
+
+#mensagem {
+  margin: 12px 0 0;
+  color: var(--vermelho);
+  min-height: 1.2em;
+}
+
+/* ---------- lista de lendas ---------- */
+
+#lista {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.lenda {
+  background: var(--painel);
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.lenda.bloqueado {
+  opacity: 0.55;
+}
+
+.lenda-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.lenda-nome {
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.selo {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--borda);
+  color: var(--texto-fraco);
+}
+
+.selo.livre {
+  background: var(--verde);
+  color: #0b2a1a;
+}
+
+.lenda-armas {
+  margin: 6px 0 10px;
+  color: var(--texto-fraco);
+}
+
+.lenda-status {
+  display: grid;
+  grid-template-columns: 90px 1fr 20px;
+  gap: 4px 10px;
+  align-items: center;
+  font-size: 14px;
+}
+
+.barra {
+  height: 8px;
+  background: var(--fundo);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.barra span {
+  display: block;
+  height: 100%;
+  background: var(--destaque);
+}
+
+.lenda-botoes {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+@media (max-width: 480px) {
+  .armas {
+    flex-direction: column;
+  }
+}
