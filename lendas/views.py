@@ -1,11 +1,11 @@
 import json
 
+from django.db.models import Q
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.views.decorators.csrf import csrf_exempt
-from .models import ARMAS, STATUS_MAX, STATUS_MIN, Lenda
 
-from .models import Lenda
+from .models import ARMAS, STATUS_MAX, STATUS_MIN, Lenda
 
 CAMPOS_OBRIGATORIOS = ["nome", "arma1", "arma2", "forca", "destreza", "defesa", "velocidade"]
 
@@ -96,29 +96,89 @@ def lenda_detalhe(request, id):
 
     return JsonResponse({"erro": "Método não permitido."}, status=405)
 
-def validar_lenda(lenda):
+STATUS = ("forca", "destreza", "defesa", "velocidade")
+SOMA_STATUS = 22
+
+
+# Cada regra recebe a lenda e devolve a mensagem de erro, ou None se estiver tudo certo.
+
+def validar_armas_existem(lenda):
     for arma in (lenda.arma1, lenda.arma2):
         if arma not in ARMAS:
             return f"A arma {arma} não existe. Armas válidas: {', '.join(ARMAS)}."
+    return None
 
-    for campo in ("forca", "destreza", "defesa", "velocidade"):
+# Toda lenda deve ter 2 armas diferentes entre si
+def validar_armas_diferentes(lenda):
+    if lenda.arma1 == lenda.arma2:
+        return "As duas armas devem ser diferentes"
+    return None
+
+# O jogo só deixa cada status individual chegar até 2 (min) e 9 (max)
+def validar_status_limites(lenda):
+    for campo in STATUS:
         valor = getattr(lenda, campo)
         if not isinstance(valor, int) or isinstance(valor, bool):
             return f"O campo {campo} deve ser um número inteiro."
         if not STATUS_MIN <= valor <= STATUS_MAX:
             return f"O campo {campo} deve estar entre {STATUS_MIN} e {STATUS_MAX}."
-
-    if lenda.arma1 == lenda.arma2:
-        return "As duas armas devem ser diferentes"
-
-    if Lenda.objects.filter(nome__iexact=lenda.nome).exclude(id=lenda.id).exists():
-            return f"Já existe uma lenda chamada {lenda.nome}."
-    status_totais = lenda.forca + lenda.destreza + lenda.defesa + lenda.velocidade
-
-    if status_totais != 22:
-        return "A soma dos atributos deve totalizar 22"
     return None
 
+# Toda lenda tem um conjunto de status que soma 22
+def validar_soma_status(lenda):
+    if sum(getattr(lenda, campo) for campo in STATUS) != SOMA_STATUS:
+        return f"A soma dos atributos deve totalizar {SOMA_STATUS}"
+    return None
+
+
+def outras_lendas(lenda):
+    return Lenda.objects.exclude(id=lenda.id)
+
+# Nenhuma lenda pode ter nome repetido
+def validar_nome_unico(lenda):
+    if outras_lendas(lenda).filter(nome__iexact=lenda.nome).exists():
+        return f"Já existe uma lenda chamada {lenda.nome}."
+    return None
+
+# Nenhuma lenda tem combinação de armas iguais
+def validar_armas_unicas(lenda):
+    # A ordem das armas não importa,, Espada + Arco é a mesma combinação que Arco + Espada.
+    armas_iguais = outras_lendas(lenda).filter(
+        Q(arma1=lenda.arma1, arma2=lenda.arma2) | Q(arma1=lenda.arma2, arma2=lenda.arma1)
+    ).first()
+    if armas_iguais:
+        return f"A lenda {armas_iguais.nome} já usa a combinação {lenda.arma1} + {lenda.arma2}."
+    return None
+
+# Toda lenda deve ter uma combinação de status única
+def validar_status_unicos(lenda):
+    # Só é repetido se os quatro valores forem idênticos.
+    mesmos_status = outras_lendas(lenda).filter(
+        **{campo: getattr(lenda, campo) for campo in STATUS}
+    ).first()
+    if mesmos_status:
+        return f"A lenda {mesmos_status.nome} já tem exatamente esses status."
+    return None
+
+
+# As regras de formato vêm antes das que somam ou consultam o banco.
+REGRAS = [
+    validar_armas_existem,
+    validar_status_limites,
+    validar_armas_diferentes,
+    validar_soma_status,
+    validar_nome_unico,
+    validar_armas_unicas,
+    validar_status_unicos,
+]
+
+# Percorre todos erros em ordem
+def validar_lenda(lenda):
+    for regra in REGRAS:
+        erro = regra(lenda)
+        if erro:
+            return erro
+    return None
 
 def pagina(request):
     contexto = {"armas": ARMAS, "status_min": STATUS_MIN, "status_max": STATUS_MAX}
